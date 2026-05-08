@@ -3,6 +3,16 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 
+Route::get('/storage/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+    abort_unless($disk->exists($path), 404);
+
+    return $disk->response($path);
+})->where('path', '.*')->name('storage.public');
+
 Route::get('/', function (\Illuminate\Http\Request $request) {
     $query = \App\Models\Produk::with('toko')
         ->whereHas('toko', fn($q) => $q->where('status', 'aktif'));
